@@ -183,20 +183,47 @@
     content: "";
     position: absolute;
     /* No horizontal bleed: on a narrow screen it would widen the document and
-       give the page a sideways scroll. The gradient feathers within its own
-       width instead. */
+       give the page a sideways scroll. Only the top and bottom extend past
+       the column, which is where the vertical fade below needs the room. */
     inset: -3rem 0;
     z-index: -1;
     pointer-events: none;
-    /* Feathered at the sides and even down its length: a radial thinned out
-       toward the foot of a long list, which is where the last rows sit. */
-    background-image: linear-gradient(
-      to right,
-      rgb(var(--bg) / 0) 0%,
-      rgb(var(--bg) / 0.78) 14%,
-      rgb(var(--bg) / 0.78) 86%,
-      rgb(var(--bg) / 0) 100%
-    );
+    background-color: rgb(var(--bg) / 0.78);
+    /* Feathered on every side, not just the two: a fade across the width and
+       a separate fade down the height, intersected so the shape softens into
+       the field on all four edges instead of stopping in a hard rectangle.
+       The old version only faded left and right, so the top and bottom read
+       as a visible line cutting across the field. */
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        black 14%,
+        black 86%,
+        transparent
+      ),
+      linear-gradient(
+        to bottom,
+        transparent,
+        black 3rem,
+        black calc(100% - 3rem),
+        transparent
+      );
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        black 14%,
+        black 86%,
+        transparent
+      ),
+      linear-gradient(
+        to bottom,
+        transparent,
+        black 3rem,
+        black calc(100% - 3rem),
+        transparent
+      );
+    mask-composite: intersect;
     /* The home page carries no ground, so arriving here from it is the field
        suddenly gaining this band. Fading it in rather than snapping it on
        keeps that change in step with the column's own entrance instead of
