@@ -20,11 +20,11 @@ and [Contentlayer](https://www.contentlayer.dev/), with an optional
   480x270 grid. The clips are drawn through a canvas rather than shown
   directly, so the enlargement can be controlled directly instead of leaving a
   480x270 clip to whatever scaling a bare video element applies. The canvas
-  backing store is sized a little larger than the raw source crop, and that
-  draw runs with smoothing on, so each source block blends softly into its
-  neighbours instead of landing as a hard square: still visibly coarse, not a
-  grid stamped over the page. A clip hands back no frame for a moment as it
-  comes round to the start, so the canvas is only cleared when there is
+  backing store matches the raw source crop pixel for pixel, and every scale
+  up from there keeps nearest neighbour sampling, so the blocks stay square
+  and visible, with a slight blur to take the hardest edge off. A clip hands
+  back no frame for a moment as it comes round to the start, so the canvas is
+  only cleared when there is
   something ready to replace it, and it fades in over the still poster
   underneath only once it has actually painted a frame, so there is never a
   gap where neither is on screen. Two clips are shipped, one per theme, each

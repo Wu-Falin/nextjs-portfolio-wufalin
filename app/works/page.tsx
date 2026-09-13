@@ -20,11 +20,6 @@ const works = [
 		summary:
 			"Scoping an authorized security assessment for my university's IT faculty network, currently finalizing scope and approval with faculty stakeholders.",
 	},
-	{
-		title: "OWASP Juice Shop: WSTG Mapped Pentest",
-		summary:
-			"Working through a full penetration test against a self hosted Juice Shop instance, documenting each finding against the OWASP Web Security Testing Guide.",
-	},
 ];
 
 export default function WorksPage() {

@@ -4,15 +4,15 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * The ambient background: a plume of particles, cut to a coarse grid and
- * enlarged as soft, gently blended blocks rather than a sharp photograph.
+ * enlarged as visible blocks rather than a sharp photograph.
  *
  * The clips are drawn through a canvas rather than shown directly, so the
  * enlargement can be controlled directly instead of leaving a 480x270 clip to
  * whatever scaling a bare video element happens to apply. The canvas backing
- * store is sized a little larger than the raw source crop (see PIXEL_SOFTEN),
- * and that one draw runs with smoothing on, so each source block blends into
- * its neighbours instead of landing as a hard square: still visibly coarse,
- * just not a grid stamped over the page.
+ * store matches the raw source crop pixel for pixel and every scale up from
+ * there, on the canvas draw and again in CSS, keeps nearest neighbour
+ * sampling, so the blocks stay square and visible. A slight CSS blur on top
+ * takes the edge off without smoothing the blocks away.
  *
  * Two clips rather than one and a tint layer: each carries the field green and
  * its own theme's background already baked in, so crossing between themes is an
@@ -47,9 +47,6 @@ const clips = [
 
 /** Matches the theme cross fade elsewhere on the page. */
 const BLEND_MS = 750;
-
-/** How much larger than the raw source crop the canvas backing store is. */
-const PIXEL_SOFTEN = 2.2;
 
 const readTheme = (): ThemeName =>
 	document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -144,9 +141,9 @@ export const Field: React.FC<{ className?: string }> = ({ className = "" }) => {
 			const vh = source?.videoHeight || 180;
 			if (!width || !height) return;
 
-			// Crop the source to the window's shape first, at native source
-			// pixels, then size the canvas a little larger than that crop (see
-			// PIXEL_SOFTEN) so the draw below has room to soften the grid.
+			// Crop the source to the window's shape at native source pixels, and
+			// size the canvas backing store to match that crop exactly, so every
+			// source pixel lands as one canvas pixel with nothing softened yet.
 			const scale = Math.min(vw / width, vh / height);
 			const sw = Math.max(1, Math.round(width * scale));
 			const sh = Math.max(1, Math.round(height * scale));
@@ -156,14 +153,11 @@ export const Field: React.FC<{ className?: string }> = ({ className = "" }) => {
 				sw,
 				sh,
 			};
-			const targetW = Math.max(1, Math.round(sw * PIXEL_SOFTEN));
-			const targetH = Math.max(1, Math.round(sh * PIXEL_SOFTEN));
-			if (canvas.width !== targetW || canvas.height !== targetH) {
-				canvas.width = targetW;
-				canvas.height = targetH;
+			if (canvas.width !== sw || canvas.height !== sh) {
+				canvas.width = sw;
+				canvas.height = sh;
 			}
-			ctx.imageSmoothingEnabled = true;
-			ctx.imageSmoothingQuality = "medium";
+			ctx.imageSmoothingEnabled = false;
 		};
 
 		const paint = (now: number) => {

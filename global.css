@@ -129,10 +129,13 @@
     height: 100%;
     width: 100%;
     object-fit: cover;
-    /* The source is a coarse 480x270 grid, so this is still a soft, low
-       detail enlargement rather than a sharp photograph. The browser's own
-       smoothing is enough on its own without also snapping it to hard square
-       pixels on top. */
+    /* The source is a coarse 480x270 grid. Forcing nearest neighbour scaling
+       keeps it as visible square blocks instead of a smoothed, low detail
+       photograph, matching the canvas this poster stands in for. */
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+    filter: blur(1px);
     transition: opacity 420ms ease;
   }
 
@@ -228,18 +231,23 @@
   }
 
   /*
-   * The canvas already holds a softened enlargement of the source crop (see
-   * PIXEL_SOFTEN in field.tsx), so this last CSS scale up to the window stays
-   * with the browser's own smoothing instead of snapping back to hard square
-   * pixels. Starts transparent and fades in once field.tsx has actually
-   * painted a frame, so the poster underneath is never swapped for a blank
-   * canvas.
+   * The canvas backing store is the raw source crop, pixel for pixel (see
+   * field.tsx), so this CSS scale up to the window is what actually enlarges
+   * it. Forcing nearest neighbour sampling keeps that enlargement as visible
+   * square blocks; a slight blur on top takes the hardest edge off without
+   * smoothing the blocks away. Starts transparent and fades in once field.tsx
+   * has actually painted a frame, so the poster underneath is never swapped
+   * for a blank canvas.
    */
   .field-canvas {
     position: absolute;
     inset: 0;
     height: 100%;
     width: 100%;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+    filter: blur(1px);
     opacity: 0;
     transition: opacity 420ms ease;
   }
