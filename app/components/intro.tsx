@@ -13,8 +13,8 @@ import React, { useEffect } from "react";
  *
  * On top of that, the name walks from the middle of the curtain to where the
  * heading sits, growing and thinning as it goes. The heading itself makes that
- * walk - it is lifted over the curtain, carried back to the title's place and
- * released - rather than a copy walking there and handing over at the end. A
+ * walk (it is lifted over the curtain, carried back to the title's place and
+ * released) rather than a copy walking there and handing over at the end. A
  * copy has to be positioned by matching font metrics, and any fraction it gets
  * wrong shows up as a jump exactly when the walk finishes; the real element
  * cannot land anywhere but where it belongs.
@@ -141,7 +141,7 @@ export const Intro: React.FC = () => {
 					style={delay(200)}
 					className="intro-word intro-name inline-block font-semibold text-fg"
 				>
-					Ng Falin
+					Wu Falin
 				</span>
 				<span
 					style={delay(700)}

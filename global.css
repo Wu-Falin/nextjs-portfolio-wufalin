@@ -129,12 +129,10 @@
     height: 100%;
     width: 100%;
     object-fit: cover;
-    /* The clips are cut to a coarse grid on purpose, so enlarge them as square
-       pixels. Smoothing here is what read as a blurry mistake; blocks read as
-       a decision. Older keywords first, so the last one a browser knows wins. */
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
+    /* The source is a coarse 480x270 grid, so this is still a soft, low
+       detail enlargement rather than a sharp photograph. The browser's own
+       smoothing is enough on its own without also snapping it to hard square
+       pixels on top. */
     transition: opacity 420ms ease;
   }
 
@@ -197,6 +195,13 @@
       rgb(var(--bg) / 0.78) 86%,
       rgb(var(--bg) / 0) 100%
     );
+    /* The home page carries no ground, so arriving here from it is the field
+       suddenly gaining this band. Fading it in rather than snapping it on
+       keeps that change in step with the column's own entrance instead of
+       landing a beat ahead of it. */
+    opacity: 0;
+    animation: ground-in 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: var(--intro-hold, 0ms);
   }
 
   /*
@@ -223,18 +228,24 @@
   }
 
   /*
-   * The canvas holds the source crop at 1:1, so this is the only enlargement
-   * and it is the one place the browser honours the request for hard pixels -
-   * image-rendering does nothing on a video element in Chromium.
+   * The canvas already holds a softened enlargement of the source crop (see
+   * PIXEL_SOFTEN in field.tsx), so this last CSS scale up to the window stays
+   * with the browser's own smoothing instead of snapping back to hard square
+   * pixels. Starts transparent and fades in once field.tsx has actually
+   * painted a frame, so the poster underneath is never swapped for a blank
+   * canvas.
    */
   .field-canvas {
     position: absolute;
     inset: 0;
     height: 100%;
     width: 100%;
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
+    opacity: 0;
+    transition: opacity 420ms ease;
+  }
+
+  .field-canvas-ready {
+    opacity: 1;
   }
 
   /* Drawn across the top of the window on each change of section. */
@@ -292,7 +303,7 @@
   }
 
   /* The stagger is built from delays, and shortening the duration does not
-     cancel a delay - so drop the animation outright and paint the end state. */
+     cancel a delay, so drop the animation outright and paint the end state. */
   @media (prefers-reduced-motion: reduce) {
     .reveal {
       animation: none;
@@ -326,6 +337,16 @@
 @keyframes intro-clear {
   to {
     opacity: 0;
+  }
+}
+
+@keyframes ground-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }
 

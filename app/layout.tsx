@@ -15,16 +15,16 @@ export const metadata: Metadata = {
 		process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 	),
 	title: {
-		default: "Ng Falin",
-		template: "%s | Ng Falin",
+		default: "Wu Falin",
+		template: "%s | Wu Falin",
 	},
 	description:
 		"Information Systems student building security tooling on the way to a junior penetration tester role.",
 	openGraph: {
-		title: "Ng Falin",
+		title: "Wu Falin",
 		description:
 			"Information Systems student building security tooling on the way to a junior penetration tester role.",
-		siteName: "Ng Falin",
+		siteName: "Wu Falin",
 		locale: "en-US",
 		type: "website",
 	},

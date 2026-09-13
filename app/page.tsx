@@ -12,7 +12,7 @@ const elsewhere = [
 ];
 
 /**
- * PLACEHOLDER COPY - draft lines, written to be rewritten. Each entry is its
+ * PLACEHOLDER COPY: draft lines, written to be rewritten. Each entry is its
  * own line: the block is a short statement, not a paragraph.
  */
 const statement = [
@@ -52,7 +52,7 @@ export default function Home() {
 					style={delay(200)}
 					className="reveal on-field hero-name mt-8 pb-[0.16em] text-[clamp(3.75rem,14vw,11rem)] font-light leading-[1.02] tracking-[0.015em] text-fg"
 				>
-					Ng Falin
+					Wu Falin
 				</h1>
 
 				<p
@@ -81,7 +81,7 @@ export default function Home() {
 						</Link>
 					))}
 					<p className="on-field text-[10px] uppercase tracking-[0.28em] text-faint">
-						&copy; Ng Falin
+						&copy; Wu Falin
 					</p>
 				</div>
 

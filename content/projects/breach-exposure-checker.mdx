@@ -1,14 +1,14 @@
 ---
-title: Personal Breach-Exposure Checker
-description: A browser-only password breach checker built on k-anonymity. The full password, and even its full hash, never leaves the page - only a five character hash prefix is ever sent.
+title: Personal Breach Exposure Checker
+description: A browser only password breach checker built on k-anonymity. The full password, and even its full hash, never leaves the page. Only a five character hash prefix is ever sent.
 date: "2025-11-12"
 published: true
 repository: Wu-Falin/breach-exposure-checker
 tag: WSTG-ATHN-07
 ---
 
-A single page tool that answers one question - "has this password shown up in a
-known breach corpus?" - without ever handing the password to anyone, including
+A single page tool that answers one question, "has this password shown up in a
+known breach corpus?", without ever handing the password to anyone, including
 me. There is no backend, no database and no logging, because there is nothing to
 log.
 
@@ -20,8 +20,8 @@ without revealing it:
 1. Hash the password with SHA-1 in the browser, using the Web Crypto API.
 2. Split the hex digest into a **5 character prefix** and a **35 character suffix**.
 3. Send only the prefix to the range endpoint.
-4. The service returns every suffix it holds under that prefix - several hundred
-   of them - along with a breach count for each.
+4. The service returns every suffix it holds under that prefix, several hundred
+   of them, along with a breach count for each.
 5. Compare the suffixes locally. A match means the password appears in the
    corpus; no match means it does not.
 

@@ -1,6 +1,6 @@
 ---
 title: Burp Suite SQL Injection Detection Extension
-description: A Burp Suite extension that automates SQL injection detection across error, boolean and time based signals, and scores its confidence. Detection only - exploitation stays a manual, deliberate step.
+description: A Burp Suite extension that automates SQL injection detection across error, boolean and time based signals, and scores its confidence. Detection only, exploitation stays a manual, deliberate step.
 date: "2026-02-24"
 published: true
 repository: Wu-Falin/burp-sqli-detector
@@ -45,7 +45,7 @@ Every signal contributes weighted evidence rather than flipping a boolean:
 
 A finding is only raised above "informational" when the evidence survives a
 confirmation pass. The point is to cut the false positive rate that makes
-automated results tedious to triage - the reviewer should be reading a short
+automated results tedious to triage. The reviewer should be reading a short
 list, not sifting one.
 
 ## Why it stops at detection

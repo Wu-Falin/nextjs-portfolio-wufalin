@@ -22,7 +22,7 @@ export default async function incr(req: NextRequest): Promise<NextResponse> {
     return new NextResponse("Slug not found", { status: 400 });
   }
 
-  // Counting pageviews is a nice-to-have. Without credentials we accept the
+  // Counting pageviews is optional. Without credentials we accept the
   // request and do nothing, so the site still works with no Upstash database.
   const redis = getRedis();
   if (!redis) {

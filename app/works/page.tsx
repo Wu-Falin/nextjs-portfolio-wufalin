@@ -21,9 +21,9 @@ const works = [
 			"Scoping an authorized security assessment for my university's IT faculty network, currently finalizing scope and approval with faculty stakeholders.",
 	},
 	{
-		title: "OWASP Juice Shop — WSTG-Mapped Pentest",
+		title: "OWASP Juice Shop: WSTG Mapped Pentest",
 		summary:
-			"Working through a full penetration test against a self-hosted Juice Shop instance, documenting each finding against the OWASP Web Security Testing Guide.",
+			"Working through a full penetration test against a self hosted Juice Shop instance, documenting each finding against the OWASP Web Security Testing Guide.",
 	},
 ];
 
@@ -50,7 +50,7 @@ export default function WorksPage() {
 						style={delay(320)}
 						className="reveal on-field mt-6 max-w-md text-[0.9375rem] leading-[1.9] text-muted"
 					>
-						Things I&apos;m actively working on, not finished yet &mdash; check
+						Things I&apos;m actively working on, not finished yet. Check
 						back as these get written up properly.
 					</p>
 				</header>
