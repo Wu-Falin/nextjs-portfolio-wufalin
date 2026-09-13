@@ -135,7 +135,6 @@
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
     image-rendering: pixelated;
-    filter: blur(1px);
     transition: opacity 420ms ease;
   }
 
@@ -234,10 +233,9 @@
    * The canvas backing store is the raw source crop, pixel for pixel (see
    * field.tsx), so this CSS scale up to the window is what actually enlarges
    * it. Forcing nearest neighbour sampling keeps that enlargement as visible
-   * square blocks; a slight blur on top takes the hardest edge off without
-   * smoothing the blocks away. Starts transparent and fades in once field.tsx
-   * has actually painted a frame, so the poster underneath is never swapped
-   * for a blank canvas.
+   * square blocks rather than a smoothed photograph. Starts transparent and
+   * fades in once field.tsx has actually painted a frame, so the poster
+   * underneath is never swapped for a blank canvas.
    */
   .field-canvas {
     position: absolute;
@@ -247,7 +245,6 @@
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
     image-rendering: pixelated;
-    filter: blur(1px);
     opacity: 0;
     transition: opacity 420ms ease;
   }
