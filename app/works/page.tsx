@@ -25,11 +25,6 @@ const works = [
 		summary:
 			"Working through a full penetration test against a self-hosted Juice Shop instance, documenting each finding against the OWASP Web Security Testing Guide.",
 	},
-	{
-		title: "Hack The Box",
-		summary:
-			"Building hands-on exploitation experience through HTB machines as ongoing practice.",
-	},
 ];
 
 export default function WorksPage() {
