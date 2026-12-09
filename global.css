@@ -129,9 +129,12 @@
     height: 100%;
     width: 100%;
     object-fit: cover;
-    /* The source is a coarse 480x270 grid. Forcing nearest neighbour scaling
-       keeps it as visible square blocks instead of a smoothed, low detail
-       photograph, matching the canvas this poster stands in for. */
+    /* Already downsampled with averaging to roughly match the canvas's own
+       block size (see BLOCK_PX in field.tsx), so this is a shrunk, clean
+       image rather than the noisy native frame. Forcing nearest neighbour
+       scaling back up keeps it as visible square blocks instead of blurring
+       that back into a smoothed photograph, matching the canvas this poster
+       stands in for. */
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
     image-rendering: pixelated;
@@ -257,12 +260,14 @@
   }
 
   /*
-   * The canvas backing store is the raw source crop, pixel for pixel (see
-   * field.tsx), so this CSS scale up to the window is what actually enlarges
-   * it. Forcing nearest neighbour sampling keeps that enlargement as visible
-   * square blocks rather than a smoothed photograph. Starts transparent and
-   * fades in once field.tsx has actually painted a frame, so the poster
-   * underneath is never swapped for a blank canvas.
+   * The canvas backing store is deliberately far smaller than the window
+   * (see BLOCK_PX in field.tsx), each of its pixels already an average of a
+   * neighbourhood of source pixels. This CSS scale up to the window is what
+   * turns those into visible blocks: forcing nearest neighbour sampling here
+   * keeps that enlargement square edged rather than blurring the averaging
+   * back out. Starts transparent and fades in once field.tsx has actually
+   * painted a frame, so the poster underneath is never swapped for a blank
+   * canvas.
    */
   .field-canvas {
     position: absolute;

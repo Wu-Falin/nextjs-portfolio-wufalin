@@ -9,10 +9,16 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
  * The clips are drawn through a canvas rather than shown directly, so the
  * enlargement can be controlled directly instead of leaving a 480x270 clip to
  * whatever scaling a bare video element happens to apply. The canvas backing
- * store matches the raw source crop pixel for pixel and every scale up from
- * there, on the canvas draw and again in CSS, keeps nearest neighbour
- * sampling, so the blocks stay square and visible. A slight CSS blur on top
- * takes the edge off without smoothing the blocks away.
+ * store is deliberately much smaller than the window (see BLOCK_PX), and that
+ * one shrink runs with smoothing on, so each block is an average of many
+ * source pixels rather than a single one. The source is a compressed video,
+ * and blowing up one noisy pixel into a whole block is what read as flicker;
+ * averaging a neighbourhood into each block steadies that out. CSS then
+ * scales the small canvas back up with nearest neighbour sampling, which is
+ * what keeps the blocks themselves square and visible rather than blurring
+ * them away. The redraw itself is also throttled well under the display's
+ * frame rate (see FRAME_MS), so blocks hold still for a beat instead of
+ * changing every tick.
  *
  * Two clips rather than one and a tint layer: each carries the field green and
  * its own theme's background already baked in, so crossing between themes is an
@@ -47,6 +53,17 @@ const clips = [
 
 /** Matches the theme cross fade elsewhere on the page. */
 const BLEND_MS = 750;
+
+/** Screen pixels per visible block: the lever for how chunky the field reads. */
+const BLOCK_PX = 9;
+
+/** How often the canvas actually redraws. Slower than the display's own
+ * frame rate on purpose: the source is a compressed video, so sampling it
+ * every tick carries its compression noise straight through as flicker.
+ * Holding each block for a beat reads as a calmer, more deliberate motion
+ * instead of a wall of noise, and is still smooth enough for the cross fade
+ * between themes underneath it. */
+const FRAME_MS = 1000 / 15;
 
 const readTheme = (): ThemeName =>
 	document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -111,6 +128,7 @@ export const Field: React.FC<{ className?: string }> = ({ className = "" }) => {
 
 		let frame = 0;
 		let last = 0;
+		let lastDraw = 0;
 		let crop = { sx: 0, sy: 0, sw: 0, sh: 0 };
 		let paintedFirstFrame = false;
 		// One weight per clip, tweened so a theme change crosses rather than cuts.
@@ -141,9 +159,9 @@ export const Field: React.FC<{ className?: string }> = ({ className = "" }) => {
 			const vh = source?.videoHeight || 180;
 			if (!width || !height) return;
 
-			// Crop the source to the window's shape at native source pixels, and
-			// size the canvas backing store to match that crop exactly, so every
-			// source pixel lands as one canvas pixel with nothing softened yet.
+			// Crop the source to the window's shape at native source pixels. This
+			// is still the full detail crop; the block size comes from how small
+			// the canvas backing store below is, not from this.
 			const scale = Math.min(vw / width, vh / height);
 			const sw = Math.max(1, Math.round(width * scale));
 			const sh = Math.max(1, Math.round(height * scale));
@@ -153,15 +171,25 @@ export const Field: React.FC<{ className?: string }> = ({ className = "" }) => {
 				sw,
 				sh,
 			};
-			if (canvas.width !== sw || canvas.height !== sh) {
-				canvas.width = sw;
-				canvas.height = sh;
+
+			// The backing store is sized off the window, not the crop: one pixel
+			// per BLOCK_PX screen pixels. Drawing the much larger crop down into
+			// it is a shrink, so smoothing here averages a neighbourhood of source
+			// pixels into each block instead of picking one and blowing it up.
+			const blockW = Math.max(1, Math.round(width / BLOCK_PX));
+			const blockH = Math.max(1, Math.round(height / BLOCK_PX));
+			if (canvas.width !== blockW || canvas.height !== blockH) {
+				canvas.width = blockW;
+				canvas.height = blockH;
 			}
-			ctx.imageSmoothingEnabled = false;
+			ctx.imageSmoothingEnabled = true;
+			ctx.imageSmoothingQuality = "high";
 		};
 
 		const paint = (now: number) => {
 			frame = window.requestAnimationFrame(paint);
+			if (now - lastDraw < FRAME_MS) return;
+			lastDraw = now;
 			last = now;
 
 			const step = since ? Math.min(1, (now - since) / BLEND_MS) : 1;
