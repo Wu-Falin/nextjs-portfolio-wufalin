@@ -20,10 +20,16 @@ and [Contentlayer](https://www.contentlayer.dev/), with an optional
   480x270 grid. The clips are drawn through a canvas rather than shown
   directly, so the enlargement can be controlled directly instead of leaving a
   480x270 clip to whatever scaling a bare video element applies. The canvas
-  backing store matches the raw source crop pixel for pixel, and every scale
-  up from there keeps nearest neighbour sampling, so the blocks stay square
-  and visible, with a slight blur to take the hardest edge off. A clip hands
-  back no frame for a moment as it comes round to the start, so the canvas is
+  backing store is sized off the window divided by a fixed block size, so
+  drawing the source crop into it is a shrink, done with smoothing on, and
+  each block ends up an average of a neighbourhood of source pixels rather
+  than one noisy pixel blown up large, which is what the compressed source
+  video read as if sampled directly. CSS then scales the small canvas back up
+  with nearest neighbour sampling, so the blocks stay square and visible
+  without blurring that averaging away, and the redraw itself is throttled to
+  well under the display's frame rate so a block holds its colour for a beat
+  instead of changing every tick. A clip hands back no frame for a moment as
+  it comes round to the start, so the canvas is
   only cleared when there is
   something ready to replace it, and it fades in over the still poster
   underneath only once it has actually painted a frame, so there is never a
