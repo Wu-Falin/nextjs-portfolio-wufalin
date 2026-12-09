@@ -7,7 +7,7 @@ const elsewhere = [
 	{ name: "GitHub", href: "https://github.com/Wu-Falin" },
 	{
 		name: "LinkedIn",
-		href: "https://www.linkedin.com/in/ng-falin-493363260",
+		href: "https://www.linkedin.com/in/wu-falin-493363260",
 	},
 ];
 

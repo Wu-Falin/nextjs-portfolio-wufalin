@@ -22,9 +22,9 @@ const socials = [
 	},
 	{
 		icon: <Linkedin size={18} />,
-		href: "https://www.linkedin.com/in/ng-falin-493363260",
+		href: "https://www.linkedin.com/in/wu-falin-493363260",
 		label: "LinkedIn",
-		handle: "ng-falin",
+		handle: "wu-falin",
 	},
 	{
 		icon: <Phone size={18} />,
