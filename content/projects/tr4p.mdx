@@ -1,0 +1,78 @@
+---
+title: TR4P
+description: A self hosted deception layer that scores sessions on independent signals, then slows a confirmed attacker down and hands them to a decoy instead of simply blocking them.
+date: "2026-11-26"
+published: true
+repository: Wu-Falin/tr4p
+tag: Deception Layer
+---
+
+Blocking an attacker only tells them to try something else. TR4P takes the
+opposite approach: a confirmed attacker is left alone to keep going, slowly,
+against targets that are not real, while everything they do is logged. It is
+one layer and does not fix vulnerabilities in the application behind it;
+patching still has to happen on its own.
+
+## Scoring before acting
+
+Hidden links, bait files such as `/.env`, and discovery documents that only
+an automated reader would follow sit alongside the real site, invisible to
+people and to search engines. A single hit on any of these never does more
+than log. A session only escalates once two independent kinds of evidence
+line up, and a canary secret turning up in a second session is what carries
+it to the highest tier:
+
+| Tier | Needs | What happens |
+| --- | --- | --- |
+| low | any single signal | logged only, never acted on |
+| medium | two independent kinds of evidence | light tarpit, short capped delays |
+| high | a canary plus one more, or three kinds together | full tarpit, answers come from the decoy |
+
+Sessions are tracked by a signed cookie plus a header fingerprint, never by
+address alone, so one visitor's mistake cannot drag a whole shared connection
+down with it.
+
+## Tarpit, then decoy
+
+A scored session does not get an error. It gets its answers held back for a
+second, then two, then four, climbing to a cap, sent slowly enough that the
+client's own timeout never rescues it. Past the tarpit, a high tier session
+is handed to an emulated application built from invented data: a database
+console for an injection attempt, a file manager for path traversal, a
+customer portal for a login attempt, each one staying consistent with
+whatever that session already tried. If the decoy is ever down, the visitor
+gets a plain error page, never the real site behind it.
+
+Nothing an attacker sends is ever run, evaluated, or passed to a real
+database, shell, or file system. Everything served back to them is text
+computed from a secret seed generated at install, unique to that one
+deployment.
+
+## What it costs to run
+
+Benchmarked in a container capped at one CPU and 512 MB of memory: idle
+memory for the service and its decoy together is 78 MB, and holding 2,000
+trapped connections at once brings that to 123 MB while an ordinary visitor
+is still served in about 2 ms. The same container handles roughly 2,200
+ordinary requests a second with that flood running alongside it.
+
+## Limitations
+
+Written up front rather than left for someone else to find. It raises the
+cost of an attack; it does not stop someone determined enough to recognise a
+deception layer for what it is. In proxy mode the decoy imitates a generic
+profile rather than cloning the real site, so anyone who already knows that
+site will notice the difference. Standalone mode is the one where the switch
+is seamless. Installed with pip, nothing at the operating system level stops
+the decoy from reaching the network; only running it under Docker Compose
+actually closes that route. And identity resets detection on purpose: a
+client that drops its cookies and changes its fingerprint starts scoring
+from zero again, which is the price paid for never judging a session by
+address alone.
+
+## Where it fits
+
+Every other project here practises one side of the OWASP guide: finding
+issues, proving them, reporting them. TR4P is the other side of that same
+coin, built to watch what an attacker does once they are already through the
+front door, rather than to find the door first.
